@@ -7,6 +7,10 @@
   A Netflix-style streaming UI for the Rebahin catalog — no login, press play.
 </p>
 
+<p align="center">
+  <a href="https://bangunin-movie.vercel.app/"><b>Live demo: bangunin-movie.vercel.app</b></a>
+</p>
+
 ---
 
 BANGUNIN was built by sniffing the Rebahin Android app and re-verifying the flows against the Rebahin website. Taken from the APK/traffic: active-domain resolver (`testapk.xyz/get_link_alamat.php`), Android WebView headers (`User-Agent`, `X-Requested-With: com.example.rebahin`), play pages (`data-iframe` base64), the JuicyCodes player (obfuscated `_juicycodes` → config JSON), HLS on `datura.groovy.monster` with `EXT-X-BYTERANGE` segments, and the Abyss fallback (`player.abyssplayer.com`) with its AES-256-CTR `datas` payload. Page structure, card/detail selectors, search, and static pages come from the public site HTML and are normalized to the active domain.
