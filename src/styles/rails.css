@@ -1,0 +1,110 @@
+/* ---------- Rails ---------- */
+
+.rail {
+  margin-top: 34px;
+  position: relative;
+}
+
+.rail-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 var(--nf-pad-x);
+  margin-bottom: 10px;
+}
+
+.rail-title {
+  margin: 0;
+  font-size: clamp(18px, 1.5vw, 22px);
+  font-weight: 600;
+  color: #e5e5e5;
+  letter-spacing: -0.005em;
+}
+
+.rail-viewport {
+  overflow: hidden;
+  padding: 8px 0 18px;
+}
+
+.rail-track {
+  display: flex;
+  gap: 8px;
+  padding-left: var(--nf-pad-x);
+  padding-right: var(--nf-pad-x);
+  will-change: transform;
+}
+
+.rail-slide {
+  flex: 0 0 clamp(140px, 14.5vw, 206px);
+  min-width: 0;
+}
+
+.rail-slide.is-rank {
+  flex: 0 0 auto;
+}
+
+.rail-item {
+  display: flex;
+  align-items: flex-end;
+  gap: 0;
+}
+
+.rank-num {
+  font-family: var(--font-display);
+  font-size: clamp(88px, 9.5vw, 132px);
+  line-height: 0.82;
+  color: transparent;
+  -webkit-text-stroke: 3px #7c7c7c;
+  letter-spacing: -0.02em;
+  margin-right: -10px;
+  margin-bottom: -2px;
+  user-select: none;
+  flex: none;
+}
+
+.rail-item .rail-card {
+  width: clamp(124px, 12.4vw, 176px);
+}
+
+.rail-nav {
+  position: absolute;
+  top: 38px;
+  bottom: 18px;
+  width: 46px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  color: #fff;
+  background: rgba(20, 20, 20, 0.62);
+  opacity: 0;
+  transition: opacity 0.2s var(--nf-ease), background 0.2s var(--nf-ease);
+}
+
+.rail:hover .rail-nav:not(:disabled),
+.rail-nav:focus-visible {
+  opacity: 1;
+}
+
+.rail-nav:hover {
+  background: rgba(20, 20, 20, 0.88);
+}
+
+.rail-nav:disabled {
+  display: none;
+}
+
+.rail-nav.is-prev {
+  left: 0;
+}
+
+.rail-nav.is-next {
+  right: 0;
+}
+
+.rail-nav svg {
+  width: 26px;
+  height: 26px;
+}
+

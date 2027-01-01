@@ -1,0 +1,169 @@
+/* ---------- Billboard ---------- */
+
+.billboard {
+  position: relative;
+  margin: calc(var(--nf-nav-h) + 6px) var(--nf-pad-x) 0;
+  height: clamp(440px, 70vh, 760px);
+  border-radius: var(--nf-radius-hero);
+  overflow: hidden;
+  background: #000;
+}
+
+.billboard-slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+  pointer-events: none;
+}
+
+.billboard-slide.is-active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.billboard-media {
+  position: absolute;
+  inset: 0;
+}
+
+.billboard-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+}
+
+.billboard-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.86) 0%, rgba(0, 0, 0, 0.55) 32%, rgba(0, 0, 0, 0) 66%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.18) 0%, rgba(0, 0, 0, 0) 35%, rgba(0, 0, 0, 0.86) 100%);
+}
+
+.billboard-content {
+  position: absolute;
+  left: clamp(20px, 4vw, 56px);
+  bottom: clamp(24px, 7vh, 84px);
+  max-width: min(620px, 84%);
+  z-index: 2;
+}
+
+.billboard-title {
+  font-family: var(--font-display);
+  font-size: clamp(2.6rem, 5vw, 4.7rem);
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: 0.012em;
+  text-transform: uppercase;
+  color: #fff;
+  margin: 0 0 14px;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
+}
+
+.billboard-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 0;
+  color: #e5e5e5;
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 12px;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+
+.billboard-meta > span:not(:last-child)::after {
+  content: "·";
+  margin: 0 9px;
+  color: #b3b3b3;
+}
+
+.billboard-synopsis {
+  margin: 0;
+  max-width: 560px;
+  color: #e5e5e5;
+  font-size: clamp(15px, 1.05vw, 17px);
+  line-height: 1.55;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+}
+
+.billboard-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.billboard-badge {
+  position: absolute;
+  right: 22px;
+  bottom: 22px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-left: 3px solid var(--nf-red);
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.billboard-badge img {
+  width: 48px;
+  height: 32px;
+  object-fit: cover;
+  border-radius: 2px;
+}
+
+
+/* ---------- Billboard swipe / arrows ---------- */
+
+.billboard {
+  touch-action: pan-y;
+}
+
+.billboard-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  opacity: 0.85;
+  transition: opacity 0.2s var(--nf-ease), background 0.2s var(--nf-ease);
+}
+
+.billboard-nav:hover,
+.billboard-nav:focus-visible {
+  opacity: 1;
+  background: rgba(0, 0, 0, 0.78);
+}
+
+.billboard-nav svg {
+  width: 24px;
+  height: 24px;
+}
+
+.billboard-nav.is-prev {
+  left: 12px;
+}
+
+.billboard-nav.is-next {
+  right: 12px;
+}
+

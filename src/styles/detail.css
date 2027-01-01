@@ -1,0 +1,216 @@
+/* ---------- Detail page ---------- */
+
+.detail-hero {
+  position: relative;
+  min-height: clamp(520px, 78vh, 800px);
+  display: flex;
+  align-items: flex-end;
+  padding-bottom: clamp(28px, 7vh, 72px);
+}
+
+.detail-hero-media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.detail-hero-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+}
+
+.detail-hero-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(20, 20, 20, 0.92) 0%, rgba(20, 20, 20, 0.6) 36%, rgba(20, 20, 20, 0.12) 70%, rgba(20, 20, 20, 0.2) 100%),
+    linear-gradient(180deg, rgba(20, 20, 20, 0.6) 0%, rgba(20, 20, 20, 0) 30%, rgba(20, 20, 20, 0.97) 100%);
+}
+
+.detail-hero-content {
+  position: relative;
+  z-index: 1;
+  padding: 0 var(--nf-pad-x);
+  max-width: 760px;
+}
+
+.detail-kicker {
+  color: var(--nf-muted);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  margin-bottom: 8px;
+}
+
+.detail-title {
+  font-family: var(--font-display);
+  font-size: clamp(2.7rem, 5.6vw, 5rem);
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: 0.012em;
+  text-transform: uppercase;
+  color: #fff;
+  margin: 0 0 14px;
+}
+
+.detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 0;
+  color: #e5e5e5;
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 14px;
+}
+
+.detail-meta > span:not(:last-child)::after {
+  content: "·";
+  margin: 0 9px;
+  color: var(--nf-muted);
+}
+
+.detail-meta .rating {
+  color: #46d369;
+  font-weight: 700;
+}
+
+.detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.detail-body {
+  padding: 26px var(--nf-pad-x) 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(220px, 0.85fr);
+  gap: 36px;
+  max-width: 1400px;
+}
+
+.detail-synopsis {
+  color: var(--nf-body);
+  font-size: 15px;
+  line-height: 1.65;
+  white-space: pre-line;
+  margin: 0;
+}
+
+.detail-info {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.detail-info-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.detail-info-label {
+  color: var(--nf-muted);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.detail-info-value {
+  color: var(--nf-body);
+  line-height: 1.5;
+}
+
+.detail-info-value a {
+  color: #d9d9d9;
+  text-decoration: none;
+}
+
+.detail-info-value a:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+
+.detail-info-value .sep {
+  color: #666;
+  margin: 0 6px;
+}
+
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tag {
+  padding: 4px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 2px;
+  color: #d5d5d5;
+  font-size: 12px;
+}
+
+.tag:hover {
+  border-color: #fff;
+  color: #fff;
+}
+
+
+/* ---------- Series episodes (inside detail hero) ---------- */
+
+.hero-episodes {
+  margin-top: 16px;
+  max-width: 640px;
+}
+
+.hero-episodes-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--nf-body);
+  margin-bottom: 8px;
+}
+
+.detail-episodes-count {
+  color: var(--nf-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.hero-episodes-row {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: thin;
+}
+
+.episode-chip {
+  flex: none;
+  min-width: 42px;
+  height: 36px;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background 0.15s var(--nf-ease);
+}
+
+.episode-chip:hover,
+.episode-chip:focus-visible {
+  background: var(--nf-red);
+}
+

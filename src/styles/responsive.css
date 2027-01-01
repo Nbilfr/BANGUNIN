@@ -1,0 +1,148 @@
+/* ---------- Responsive ---------- */
+
+@media (max-width: 1100px) {
+  .nf-links {
+    display: none;
+  }
+
+  .nf-burger {
+    display: inline-flex;
+  }
+
+  .nf-search-input {
+    width: min(210px, 34vw);
+  }
+}
+
+@media (max-width: 760px) {
+  :root {
+    --nf-nav-h: 58px;
+    --nf-pad-x: 5%;
+  }
+
+  .nf-nav {
+    gap: 12px;
+  }
+
+  .nf-wordmark {
+    font-size: 1.75rem;
+  }
+
+  .nf-search-input {
+    display: none;
+  }
+
+  .nf-search.is-open .nf-search-input {
+    display: block;
+    position: absolute;
+    top: 8px;
+    left: var(--nf-pad-x);
+    right: var(--nf-pad-x);
+    width: auto;
+    z-index: 2;
+    background: #111;
+  }
+
+  .billboard {
+    margin-top: calc(var(--nf-nav-h) + 4px);
+    height: 68svh;
+    min-height: 420px;
+  }
+
+  .billboard-media::after {
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.1) 0%, rgba(0, 0, 0, 0.1) 35%, rgba(0, 0, 0, 0.92) 100%);
+  }
+
+  .billboard-content {
+    max-width: 100%;
+    left: 18px;
+    right: 18px;
+    bottom: 22px;
+  }
+
+  .billboard-title {
+    font-size: 2.5rem;
+  }
+
+  .billboard-badge {
+    display: none;
+  }
+
+  .billboard-actions .nf-btn {
+    padding: 9px 16px;
+    font-size: 14px;
+  }
+
+  .rail-slide {
+    flex-basis: 118px;
+  }
+
+  .rail-item .rail-card {
+    width: 104px;
+  }
+
+  .rank-num {
+    font-size: 80px;
+    -webkit-text-stroke-width: 2px;
+  }
+
+  .rail-nav {
+    display: none;
+  }
+
+  .card-grid {
+    grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+    gap: 6px;
+  }
+
+  .detail-hero {
+    min-height: 70svh;
+    padding-top: 80px;
+  }
+
+  .detail-hero-media::after {
+    background: linear-gradient(180deg, rgba(20, 20, 20, 0.35) 0%, rgba(20, 20, 20, 0.15) 30%, rgba(20, 20, 20, 0.97) 100%);
+  }
+
+  .detail-body {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .watch-volume input[type="range"] {
+    display: none;
+  }
+
+  .watch-top {
+    padding: 10px 12px;
+  }
+
+  .watch-bottom {
+    padding: 10px 12px 14px;
+  }
+
+  .legal-page {
+    padding-top: calc(var(--nf-nav-h) + 22px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .billboard-slide {
+    transition: none;
+  }
+
+  .rail-card:hover,
+  .grid-card:hover {
+    transform: none;
+  }
+}
+

@@ -1,0 +1,278 @@
+/* ---------- Watch / Player ---------- */
+
+.watch-root {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: #000;
+  overflow: hidden;
+  user-select: none;
+}
+
+.watch-root.is-idle {
+  cursor: none;
+}
+
+.watch-video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000;
+  display: block;
+}
+
+.watch-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: opacity 0.25s var(--nf-ease);
+  pointer-events: none;
+}
+
+.watch-root.is-idle .watch-overlay {
+  opacity: 0;
+}
+
+.watch-root.is-idle .watch-top,
+.watch-root.is-idle .watch-bottom {
+  pointer-events: none;
+}
+
+.watch-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.75), transparent);
+  pointer-events: auto;
+}
+
+.watch-title {
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.watch-bottom {
+  padding: 16px 20px 18px;
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.86), transparent);
+  pointer-events: auto;
+}
+
+.watch-seek {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  margin: 0 0 10px;
+  border-radius: 0;
+  background-color: rgba(255, 255, 255, 0.28);
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+
+.watch-seek::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--nf-red);
+  border: 0;
+  opacity: 0;
+  transition: opacity 0.15s var(--nf-ease);
+}
+
+.watch-seek:hover::-webkit-slider-thumb,
+.watch-seek:focus-visible::-webkit-slider-thumb {
+  opacity: 1;
+}
+
+.watch-seek::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--nf-red);
+  border: 0;
+}
+
+.watch-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #fff;
+}
+
+.watch-controls .icon-btn svg {
+  width: 26px;
+  height: 26px;
+}
+
+.watch-time {
+  font-size: 13px;
+  color: #e5e5e5;
+  font-variant-numeric: tabular-nums;
+  margin-left: 4px;
+}
+
+.watch-spacer {
+  flex: 1;
+}
+
+.watch-volume {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.watch-volume input[type="range"] {
+  width: 84px;
+  accent-color: #fff;
+}
+
+.watch-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.watch-center button {
+  pointer-events: auto;
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.watch-center button svg {
+  width: 38px;
+  height: 38px;
+}
+
+.watch-status {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: #ddd;
+  background: rgba(0, 0, 0, 0.82);
+  z-index: 110;
+  text-align: center;
+  padding: 24px;
+}
+
+.watch-status h2 {
+  margin: 0;
+  color: #fff;
+  font-size: 1.3rem;
+}
+
+.watch-status p {
+  margin: 0;
+  color: var(--nf-muted);
+  max-width: 480px;
+  font-size: 14px;
+}
+
+.spinner {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.25);
+  border-top-color: var(--nf-red);
+  animation: spin 0.9s linear infinite;
+}
+
+
+/* ---------- Player episode list ---------- */
+
+.watch-eps {
+  position: relative;
+  margin-left: auto;
+}
+
+.watch-eps + .watch-eps {
+  margin-left: 8px;
+}
+
+.watch-eps-toggle {
+  padding: 7px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 2px;
+  background: rgba(0, 0, 0, 0.5);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.watch-eps-toggle:hover,
+.watch-eps-toggle:focus-visible {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.watch-eps-list {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 20;
+  width: min(300px, 78vw);
+  max-height: 52vh;
+  overflow-y: auto;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: rgba(18, 18, 18, 0.97);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 4px;
+}
+
+.watch-eps-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 10px;
+  border-radius: 2px;
+  color: #ddd;
+  font-size: 14px;
+}
+
+.watch-eps-item:hover,
+.watch-eps-item:focus-visible {
+  background: #2a2a2a;
+  color: #fff;
+}
+
+.watch-eps-item.is-active {
+  color: #fff;
+  background: rgba(229, 9, 20, 0.22);
+}
+
+.watch-eps-cta {
+  color: var(--nf-muted);
+  font-size: 12px;
+}
+
+@media (max-width: 760px) {
+  .billboard-nav {
+    display: none;
+  }
+
+}

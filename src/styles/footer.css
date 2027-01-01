@@ -1,0 +1,38 @@
+/* ---------- Footer ---------- */
+
+.nf-footer {
+  margin-top: 64px;
+  padding: 28px var(--nf-pad-x) 46px;
+  border-top: 1px solid var(--nf-divider);
+  color: var(--nf-muted);
+  font-size: 13px;
+}
+
+.nf-footer-inner {
+  max-width: 980px;
+}
+
+.nf-footer-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px 24px;
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+}
+
+.nf-footer-links a {
+  color: var(--nf-muted);
+}
+
+.nf-footer-links a:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+
+.nf-footer-note {
+  margin: 0;
+  color: #8c8c8c;
+  line-height: 1.6;
+}
+
