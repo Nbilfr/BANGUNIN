@@ -91,11 +91,28 @@ export function mediaTypeFromPath(path: string): MediaType {
   return /(^|\/)series(\/|$)/.test(path) ? "series" : "movie";
 }
 
+/**
+ * Some upstream detail pages emit a truncated image URL such as
+ * `https://image.tmdb.org/t/p/w780` (size segment, no filename). Proxying it
+ * would return 404 on every load, so treat those as missing.
+ */
+function isTruncatedImageUrl(url: string): boolean {
+  try {
+    const path = new URL(url).pathname.replace(/\/+$/, "");
+    if (!path) return true;
+    const last = path.split("/").pop() ?? "";
+    return /^w\d+$/.test(last) || /^original$/.test(last);
+  } catch {
+    return true;
+  }
+}
+
 /** /api/img proxy URL for an upstream image URL. */
 export function imgProxy(raw: string | undefined, base: string): string | undefined {
   if (!raw) return undefined;
   const normalized = normalizeUpstreamUrl(raw, base);
   if (!/^https?:\/\//i.test(normalized)) return undefined;
+  if (isTruncatedImageUrl(normalized)) return undefined;
   return `/api/img?u=${encodeURIComponent(normalized)}`;
 }
 
