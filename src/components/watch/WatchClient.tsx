@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import Hls from "hls.js";
 import type { ErrorData } from "hls.js";
@@ -9,6 +9,14 @@ import PlayerTopBar from "./PlayerTopBar";
 import PlayerControls from "./PlayerControls";
 import { WATCH_HLS_CONFIG } from "./hlsConfig";
 import type { WatchEpisode, WatchServer } from "./PlayerTopBar";
+import {
+  applyGraphVolume,
+  createVolumeGraph,
+  maxVolume,
+  readStoredVolume,
+  storeVolume,
+  type VolumeGraph,
+} from "./volumeBoost";
 
 interface WatchClientProps {
   title: string;
@@ -27,6 +35,8 @@ interface WatchClientProps {
 type Status = "loading" | "ready" | "error";
 
 const IDLE_MS = 2800;
+
+const noopSubscribe = () => () => {};
 
 type VideoWithWebkit = HTMLVideoElement & {
   webkitEnterFullscreen?: () => void;
@@ -51,6 +61,9 @@ export default function WatchClient({
   const videoRef = useRef<HTMLVideoElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const idleTimer = useRef<number | null>(null);
+  const graphRef = useRef<VolumeGraph | null>(null);
+  const volumeRef = useRef(1);
+  const mutedRef = useRef(false);
 
   const [status, setStatus] = useState<Status>("loading");
   const [errorMsg, setErrorMsg] = useState("");
@@ -59,10 +72,19 @@ export default function WatchClient({
   const [buffering, setBuffering] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
-  const [volume, setVolume] = useState(1);
+  const [volumeOverride, setVolumeOverride] = useState<number | null>(null);
   const [muted, setMuted] = useState(false);
   const [idle, setIdle] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
+  const volumeLimit = useSyncExternalStore(noopSubscribe, maxVolume, () => 1);
+  const storedVolume = useSyncExternalStore(noopSubscribe, readStoredVolume, () => 1);
+  const volume = volumeOverride ?? storedVolume;
+
+  useEffect(() => {
+    volumeRef.current = volume;
+    const video = videoRef.current;
+    if (video && !graphRef.current) video.volume = Math.min(1, volume);
+  }, [volume]);
 
   // Attach hls.js (or native HLS on Safari) and report fatal errors.
   useEffect(() => {
@@ -261,19 +283,45 @@ export default function WatchClient({
     video.currentTime = Math.min(Math.max(0, value), video.duration);
   }, []);
 
-  const changeVolume = useCallback((value: number) => {
+  const applyVolume = useCallback((value: number, mutedNow: boolean) => {
     const video = videoRef.current;
     if (!video) return;
-    const next = Math.min(1, Math.max(0, value));
-    video.volume = next;
-    if (next > 0 && video.muted) video.muted = false;
-  }, []);
+    const next = Math.min(volumeLimit, Math.max(0, value));
+    if (next > 1 && !graphRef.current) {
+      graphRef.current = createVolumeGraph(video);
+    }
+    const graph = graphRef.current;
+    if (graph) {
+      // Once routed through Web Audio, the element stays at full scale and the
+      // graph gain (0 when muted) owns the level.
+      video.volume = 1;
+      video.muted = false;
+      applyGraphVolume(graph, mutedNow ? 0 : next);
+      return;
+    }
+    video.volume = Math.min(1, next);
+    video.muted = mutedNow || next === 0;
+  }, [volumeLimit]);
+
+  const changeVolume = useCallback((value: number) => {
+    const next = Math.min(volumeLimit, Math.max(0, value));
+    const nextMuted = next > 0 ? false : mutedRef.current;
+    volumeRef.current = next;
+    mutedRef.current = nextMuted;
+    setVolumeOverride(next);
+    setMuted(nextMuted);
+    storeVolume(next);
+    applyVolume(next, nextMuted);
+  }, [applyVolume, volumeLimit]);
 
   const toggleMute = useCallback(() => {
     const video = videoRef.current;
     if (!video) return;
-    video.muted = !video.muted;
-  }, []);
+    const next = !mutedRef.current;
+    mutedRef.current = next;
+    setMuted(next);
+    applyVolume(volumeRef.current, next);
+  }, [applyVolume]);
 
   const toggleFullscreen = useCallback(() => {
     const root = rootRef.current;
@@ -343,14 +391,14 @@ export default function WatchClient({
           break;
         case "ArrowUp":
           event.preventDefault();
-          changeVolume(video.volume + 0.05);
+          changeVolume(volumeRef.current + 0.05);
           break;
         case "ArrowDown":
           event.preventDefault();
-          changeVolume(video.volume - 0.05);
+          changeVolume(volumeRef.current - 0.05);
           break;
         case "m":
-          video.muted = !video.muted;
+          toggleMute();
           break;
         case "f":
           toggleFullscreen();
@@ -361,11 +409,15 @@ export default function WatchClient({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [togglePlay, seekBy, changeVolume, toggleFullscreen]);
+  }, [togglePlay, seekBy, changeVolume, toggleMute, toggleFullscreen]);
 
   useEffect(() => {
     return () => {
       if (idleTimer.current) window.clearTimeout(idleTimer.current);
+      if (graphRef.current) {
+        void graphRef.current.context.close().catch(() => {});
+        graphRef.current = null;
+      }
     };
   }, []);
 
@@ -404,8 +456,15 @@ export default function WatchClient({
           }
         }}
         onVolumeChange={(event) => {
-          setVolume(event.currentTarget.volume);
-          setMuted(event.currentTarget.muted);
+          // While boosted, the element stays at volume 1 and the graph owns
+          // the level; reading the element back would reset the slider state.
+          if (graphRef.current) return;
+          const nextVolume = event.currentTarget.volume;
+          const nextMuted = event.currentTarget.muted;
+          volumeRef.current = nextVolume;
+          mutedRef.current = nextMuted;
+          setVolumeOverride(nextVolume);
+          setMuted(nextMuted);
         }}
       />
 
@@ -493,6 +552,7 @@ export default function WatchClient({
           currentTime={currentTime}
           duration={duration}
           volume={volume}
+          volumeLimit={volumeLimit}
           muted={muted}
           fullscreen={fullscreen}
           onTogglePlay={togglePlay}

@@ -14,6 +14,7 @@ interface PlayerControlsProps {
   currentTime: number;
   duration: number;
   volume: number;
+  volumeLimit: number;
   muted: boolean;
   fullscreen: boolean;
   onTogglePlay: () => void;
@@ -29,6 +30,7 @@ export default function PlayerControls({
   currentTime,
   duration,
   volume,
+  volumeLimit,
   muted,
   fullscreen,
   onTogglePlay,
@@ -90,12 +92,16 @@ export default function PlayerControls({
           <input
             type="range"
             min={0}
-            max={1}
+            max={volumeLimit}
             step={0.05}
-            value={muted ? 0 : volume}
+            value={muted ? 0 : Math.min(volume, volumeLimit)}
             onChange={(event) => onChangeVolume(Number(event.target.value))}
             aria-label="Volume"
+            title={volumeLimit > 1 ? "Volume hingga 200%" : "Volume"}
           />
+          {!muted && volume > 1 && (
+            <span className="watch-volume-pct">{Math.round(volume * 100)}%</span>
+          )}
         </div>
         <button
           type="button"
