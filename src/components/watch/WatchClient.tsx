@@ -28,6 +28,12 @@ type Status = "loading" | "ready" | "error";
 
 const IDLE_MS = 2800;
 
+type VideoWithWebkit = HTMLVideoElement & {
+  webkitEnterFullscreen?: () => void;
+  webkitExitFullscreen?: () => void;
+  webkitDisplayingFullscreen?: boolean;
+};
+
 export default function WatchClient({
   title,
   backHref,
@@ -185,9 +191,24 @@ export default function WatchClient({
   }, [playlistUrl, mode, attempt]);
 
   useEffect(() => {
-    const onFullscreen = () => setFullscreen(Boolean(document.fullscreenElement));
-    document.addEventListener("fullscreenchange", onFullscreen);
-    return () => document.removeEventListener("fullscreenchange", onFullscreen);
+    const video = videoRef.current;
+    const doc = document as Document & { webkitFullscreenElement?: Element | null };
+    const sync = () =>
+      setFullscreen(
+        Boolean(
+          document.fullscreenElement ||
+            doc.webkitFullscreenElement ||
+            (video as VideoWithWebkit | null)?.webkitDisplayingFullscreen,
+        ),
+      );
+    const events = ["fullscreenchange", "webkitfullscreenchange"];
+    events.forEach((name) => document.addEventListener(name, sync));
+    const videoEvents = ["webkitbeginfullscreen", "webkitendfullscreen"];
+    videoEvents.forEach((name) => video?.addEventListener(name, sync));
+    return () => {
+      events.forEach((name) => document.removeEventListener(name, sync));
+      videoEvents.forEach((name) => video?.removeEventListener(name, sync));
+    };
   }, []);
 
   const scheduleIdle = useCallback(() => {
@@ -257,11 +278,42 @@ export default function WatchClient({
   const toggleFullscreen = useCallback(() => {
     const root = rootRef.current;
     if (!root) return;
-    if (document.fullscreenElement) {
-      document.exitFullscreen().catch(() => {});
-    } else {
-      root.requestFullscreen?.().catch(() => {});
+    const doc = document as Document & {
+      webkitFullscreenElement?: Element | null;
+      webkitExitFullscreen?: () => void;
+    };
+    const rootEl = root as HTMLElement & {
+      webkitRequestFullscreen?: () => Promise<void> | void;
+    };
+    const video = videoRef.current as VideoWithWebkit | null;
+
+    const activeElement = document.fullscreenElement || doc.webkitFullscreenElement;
+    if (activeElement) {
+      if (typeof document.exitFullscreen === "function") document.exitFullscreen().catch(() => {});
+      else doc.webkitExitFullscreen?.();
+      return;
     }
+    if (video?.webkitDisplayingFullscreen) {
+      video.webkitExitFullscreen?.();
+      return;
+    }
+
+    // Element fullscreen is disabled in some embedded WebViews while native
+    // video fullscreen still works; pick the one actually available so the
+    // call stays inside the click gesture.
+    if (document.fullscreenEnabled !== false) {
+      if (typeof root.requestFullscreen === "function") {
+        root.requestFullscreen().catch(() => video?.webkitEnterFullscreen?.());
+        return;
+      }
+      if (typeof rootEl.webkitRequestFullscreen === "function") {
+        rootEl.webkitRequestFullscreen();
+        return;
+      }
+    }
+    // iPhone Safari has no element Fullscreen API; only the video element can
+    // enter native fullscreen, and it must be called inside the user gesture.
+    video?.webkitEnterFullscreen?.();
   }, []);
 
   useEffect(() => {
