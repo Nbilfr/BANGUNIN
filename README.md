@@ -4,33 +4,33 @@
 
 <p align="center">
   BANGUNIN is a complete movie catalog and streaming website.<br>
-  Antarmuka streaming bergaya Netflix untuk katalog film dan serial Rebahin — tanpa login, langsung putar.
+  A Netflix-style streaming UI for the Rebahin catalog — no login, press play.
 </p>
 
 ---
 
-BANGUNIN dibangun dari hasil sniffing aplikasi Android Rebahin dan verifikasi ulang terhadap website Rebahin. Alur yang diambil dari APK/traffic WebView: resolver domain aktif (`testapk.xyz/get_link_alamat.php`), header WebView Android (`User-Agent`, `X-Requested-With: com.example.rebahin`), halaman play (`data-iframe` base64), player JuicyCodes (`_juicycodes` ter-obfuscate → config JSON), HLS `datura.groovy.monster` dengan segmen `EXT-X-BYTERANGE`, dan server cadangan Abyss (`player.abyssplayer.com`) dengan payload `datas` AES-256-CTR. Struktur halaman, selector card/detail, pencarian, dan halaman statis diambil dari HTML publik website lalu dinormalisasi ke domain aktif.
+BANGUNIN was built by sniffing the Rebahin Android app and re-verifying the flows against the Rebahin website. Taken from the APK/traffic: active-domain resolver (`testapk.xyz/get_link_alamat.php`), Android WebView headers (`User-Agent`, `X-Requested-With: com.example.rebahin`), play pages (`data-iframe` base64), the JuicyCodes player (obfuscated `_juicycodes` → config JSON), HLS on `datura.groovy.monster` with `EXT-X-BYTERANGE` segments, and the Abyss fallback (`player.abyssplayer.com`) with its AES-256-CTR `datas` payload. Page structure, card/detail selectors, search, and static pages come from the public site HTML and are normalized to the active domain.
 
-Tidak ada akun atau database pengguna. Katalog, gambar, dan stream seluruhnya berasal dari Rebahin.
+No accounts, no user database. Catalog, images, and streams all come from Rebahin.
 
-## Fitur
+## Features
 
-- Home: billboard hero, rail Baru Upload, Sedang Populer (`/genre/populer/`), Featured, Film Terbaru, genre/negara, serial TV. Rail bergeser otomatis tiap 7 detik dan berhenti saat hover/fokus/drag atau `prefers-reduced-motion`.
-- Film (`/movies`) dan Series TV (`/tv-shows`) dengan paginasi.
-- Kategori genre (termasuk slug berslash seperti `drama/series-malaysia`), negara, tahun, kualitas.
-- Pencarian (`/search?q=`) dengan paginasi `/page/N/?s=`, live suggest 8 hasil lewat `/api/search`.
-- Detail film/series: rating, sinopsis, metadata, genre, negara, pemain, sutradara, trailer YouTube, tombol Putar, Daftar Saya, dan rail judul serupa.
-- Pemutar: server picker dengan badge kualitas (Server 1/2/3 · 720P), episode series, HLS via `hls.js` lewat proxy internal, MP4 Abyss via proxy internal, kontrol keyboard, fullscreen, pemulihan error, dan watchdog frame.
-- Daftar Saya di `localStorage` (`bangunin:mylist:v1`, migrasi otomatis dari `netflixindo:mylist:v1`) dan sinkron antar-tab.
-- DMCA, Tools, dan Privasi dari halaman sumber.
-- Responsif 390/768/1440 px.
+- Home: billboard hero, rails for Baru Upload, Sedang Populer (`/genre/populer/`), Featured, Film Terbaru, genres/countries, and TV series. Rails auto-advance every 7 seconds and pause on hover/focus/drag or `prefers-reduced-motion`.
+- Movies (`/movies`) and TV Series (`/tv-shows`) with pagination.
+- Category pages for genre (including slash slugs like `drama/series-malaysia`), country, year, and quality.
+- Search (`/search?q=`) with `/page/N/?s=` pagination and an 8-item live suggest endpoint at `/api/search`.
+- Movie/series detail: rating, synopsis, metadata, genres, countries, cast, directors, YouTube trailer, Play button, My List, and a related-titles rail.
+- Player: server picker with quality badges (Server 1/2/3 · 720P), series episodes, HLS via `hls.js` through an internal proxy, Abyss MP4 through an internal proxy, keyboard controls, fullscreen, error recovery, and a frame watchdog.
+- My List stored in `localStorage` (`bangunin:mylist:v1`, auto-migrated from `netflixindo:mylist:v1`) and synced across tabs.
+- DMCA, Tools, and Privacy pages sourced from the upstream site.
+- Responsive at 390/768/1440 px.
 
-## Menjalankan
+## Running
 
 ```bash
 npm install
 npm run dev
-# buka http://localhost:3000
+# open http://localhost:3000
 ```
 
 Production:
@@ -40,62 +40,62 @@ npm run build
 npm start
 ```
 
-Script lain: `npm run typecheck` (`tsc --noEmit`), `npm run lint` (`eslint .`).
+Other scripts: `npm run typecheck` (`tsc --noEmit`), `npm run lint` (`eslint .`).
 
-Environment variable opsional:
+Optional environment variable:
 
-- `REBAHIN_BASE_URL` — paksa domain sumber, tanpa resolver `testapk.xyz`. Default fallback `https://airkelapaasli.site`.
+- `REBAHIN_BASE_URL` — forces the source domain and skips the `testapk.xyz` resolver. Default fallback: `https://airkelapaasli.site`.
 
-## Struktur
+## Project layout
 
 ```text
 src/
   app/
-    (site)/                     halaman publik + navbar/footer
-    watch/[type]/[slug]/        halaman pemutar
-    api/img/                    proxy gambar (allowlist + cache + dedupe)
-    api/stream/[type]/[slug]/   resolve config stream (JSON)
-    api/hls/playlist/           proxy playlist m3u8 + rewrite segmen
-    api/hls/segment/            proxy segmen (Range, cookie jar)
-    api/abyss/stream/           proxy MP4 Abyss (dekripsi head 64 KiB / part /sora/)
+    (site)/                     public pages + navbar/footer
+    watch/[type]/[slug]/        player page
+    api/img/                    image proxy (allowlist + cache + dedupe)
+    api/stream/[type]/[slug]/   stream config resolver (JSON)
+    api/hls/playlist/           m3u8 proxy + segment rewriting
+    api/hls/segment/            segment proxy (Range, cookie jar)
+    api/abyss/stream/           Abyss MP4 proxy (64 KiB head decrypt / /sora/ parts)
     api/search/                 live suggest
   components/                   Navbar, BillboardHero, Rail, PosterCard, GridCard,
-                                WatchClient, PlayerControls, MyList, Pagination, dll
+                                WatchClient, PlayerControls, MyList, Pagination, etc.
   lib/rebahin/
-    client.ts                   resolver domain, fetch HTML + retry/prioritas, normalisasi URL
-    cache.ts                    cache memori TTL + stale fallback
-    parse/                      parser card, home, detail, episode, static page
-    decode.ts                   decoder payload JuicyCodes
-    abyss.ts                    decoder Abyss (AES-256-CTR, rendisi, part /sora/)
-    hlsProbe.ts                 deteksi segmen HLS tanpa SPS H.264
-    stream.ts                   resolver server/player → HLS atau file
-    cookies.ts                  cookie jar per sid playlist
-    queries/                    query home, list, kategori, search, detail, static
-    taxonomies.ts               daftar genre/negara/tahun/kualitas/tools
+    client.ts                   domain resolver, HTML fetch + retry/priority, URL normalization
+    cache.ts                    in-memory TTL cache + stale fallback
+    parse/                      card, home, detail, episode, static page parsers
+    decode.ts                   JuicyCodes payload decoder
+    abyss.ts                    Abyss decoder (AES-256-CTR, renditions, /sora/ parts)
+    hlsProbe.ts                 H.264 SPS probe for broken HLS segments
+    stream.ts                   server/player resolver → HLS or file
+    cookies.ts                  per-sid playlist cookie jar
+    queries/                    home, list, category, search, detail, static queries
+    taxonomies.ts               genre/country/year/quality/tools lists
 ```
 
-## Alur singkat
+## How it works
 
-1. Halaman detail memanggil halaman film/series upstream lewat proxy parser internal.
-2. Tombol Putar membuka `/watch/[type]/[slug]`. Server mengambil halaman play, men-decode `data-iframe`, lalu men-decode player: JuicyCodes → m3u8, atau Abyss → MP4.
-3. Sebelum HLS diputar, segmen pertama diperiksa SPS H.264-nya. Encode sumber yang rusak (tanpa SPS/PPS, hanya audio) dilewati dan resolver pindah ke server berikutnya (Abyss).
-4. Playlist dan segmen diproksi lewat `/api/hls/playlist` dan `/api/hls/segment` dengan header WebView Android. Playlist di-rewrite agar semua segmen dan URI melewati origin kita.
-5. `WatchClient` memutar HLS lewat `hls.js` atau MP4 native untuk Abyss, dengan server picker, kontrol, dan watchdog `totalVideoFrames`.
+1. Detail pages fetch upstream movie/series pages through the internal parser.
+2. The Play button opens `/watch/[type]/[slug]`. The server fetches the play page, decodes `data-iframe`, then decodes the player: JuicyCodes → m3u8, or Abyss → MP4.
+3. Before HLS playback starts, the first segment is checked for an H.264 SPS. Broken encodes from the source (no SPS/PPS, audio only) are skipped and the resolver moves to the next server (Abyss).
+4. Playlists and segments are proxied through `/api/hls/playlist` and `/api/hls/segment` with Android WebView headers. The playlist is rewritten so every segment and URI goes through our origin.
+5. `WatchClient` plays HLS with `hls.js` or native MP4 for Abyss, with the server picker, controls, and a `totalVideoFrames` watchdog.
 
-Detail endpoint upstream, selector, header, algoritma decode, format HLS, dan API internal ada di:
+Upstream endpoints, selectors, headers, decode algorithms, HLS format, and internal APIs:
 
 - [docs/api-rebahin.md](docs/api-rebahin.md)
 - [docs/decoding.md](docs/decoding.md)
 
-## Menjalankan otomatis
+## Auto-run
 
-Windows (Task Scheduler, jalan saat login):
+Windows (Task Scheduler, at logon):
 
 ```powershell
 schtasks /Create /TN "BANGUNIN" /SC ONLOGON /TR "cmd /c cd /d C:\path\to\BANGUNIN && npm run build && npm start" /RL HIGHEST
 ```
 
-Linux (systemd, mis. `/etc/systemd/system/bangunin.service`):
+Linux (systemd, e.g. `/etc/systemd/system/bangunin.service`):
 
 ```ini
 [Unit]
@@ -127,4 +127,4 @@ pm2 save
 pm2 startup
 ```
 
-Vercel: import repo GitHub `Nbilfr/BANGUNIN`, framework Next.js, tanpa environment wajib. Route streaming memakai Node.js runtime.
+Vercel: import the GitHub repo `Nbilfr/BANGUNIN`, framework Next.js, no required environment variables. Streaming routes use the Node.js runtime.
